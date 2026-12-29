@@ -1,0 +1,45 @@
+{
+  "name": "vite-plugin-muser",
+  "version": "2.0.0-dev.0",
+  "description": "Compile selected React JSX to Muser components and load a dedicated Canvas worker with Vite",
+  "type": "module",
+  "author": "YAMI",
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yamiyang/vite-plugin-muser.git"
+  },
+  "files": [
+    "src",
+    "client.d.ts",
+    "README_CN.md"
+  ],
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./client": {
+      "types": "./client.d.ts"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "vite": "^6.0.0 || ^7.0.0 || ^8.0.0"
+  },
+  "dependencies": {
+    "@babel/parser": "7.29.21",
+    "@babel/types": "7.29.20",
+    "magic-string": "1.5.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.4.6"
+  }
+}
