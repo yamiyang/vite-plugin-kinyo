@@ -4,18 +4,18 @@ import { parse } from '@babel/parser';
 import { fileURLToPath } from 'node:url';
 import { build, createServer } from 'vite';
 import react from '@vitejs/plugin-react';
-import muser from '../src/index.mjs';
+import motmot from '../src/index.mjs';
 
-const transform = (code, file = 'src/App.tsx') => muser().transform(code, file);
-const optIn = '/* @muser */\n';
+const transform = (code, file = 'src/App.tsx') => motmot().transform(code, file);
+const optIn = '/* @motmot */\n';
 const jsx = '<div><span>text</span><button>click</button></div>';
 const parseTSX = (source) => parse(source, { sourceType: 'module', plugins: ['jsx', 'typescript'] });
 
 test('only leading module pragmas in JSX/TSX opt in', () => {
   assert.equal(transform(jsx), null);
-  assert.equal(transform('const s="/* @muser */";' + jsx), null);
-  assert.equal(transform('/* @muser-format */' + jsx), null);
-  assert.equal(transform('export const A=1; /* @muser */' + jsx), null);
+  assert.equal(transform('const s="/* @motmot */";' + jsx), null);
+  assert.equal(transform('/* @motmot-format */' + jsx), null);
+  assert.equal(transform('export const A=1; /* @motmot */' + jsx), null);
   for (const id of [
     'file.js',
     'file.tsx?raw',
@@ -25,18 +25,18 @@ test('only leading module pragmas in JSX/TSX opt in', () => {
   ]) {
     assert.equal(transform(optIn + jsx, id), null);
   }
-  assert.match(transform(optIn + jsx, 'A.jsx?t=23').code, /<Muser_View>/);
+  assert.match(transform(optIn + jsx, 'A.jsx?t=23').code, /<Motmot_View>/);
 });
 
 test('inside an aliased Canvas only its own native tags change', () => {
   const code =
     optIn +
-    'import { Canvas as Surface } from "muser-react";\n' +
+    'import { Canvas as Surface } from "motmot-react";\n' +
     'const A = () => <div className="site"><Surface><p>Hello</p><Thing/></Surface><button>DOM</button></div>';
   const result = transform(code);
   assert.match(
     result.code,
-    /<div className="site"><Surface><Muser_Text>Hello<\/Muser_Text><Thing\/><\/Surface><button>DOM<\/button><\/div>/
+    /<div className="site"><Surface><Motmot_Text>Hello<\/Motmot_Text><Thing\/><\/Surface><button>DOM<\/button><\/div>/
   );
   assert.deepEqual(result.map.sourcesContent, [code]);
   parseTSX(result.code);
@@ -45,13 +45,13 @@ test('inside an aliased Canvas only its own native tags change', () => {
 test('hygienic imports preserve directives, local shadowing, TS types and string content', () => {
   const code =
     optIn +
-    '"use client";const Muser_Text:string = "<p>literal</p>";\n' +
-    'export const A = (Muser_View:number) => <div><span>{Muser_View}</span><span>{Muser_Text}</span></div>';
+    '"use client";const Motmot_Text:string = "<p>literal</p>";\n' +
+    'export const A = (Motmot_View:number) => <div><span>{Motmot_View}</span><span>{Motmot_Text}</span></div>';
   const output = transform(code).code;
   const ast = parseTSX(output);
   assert.equal(ast.program.directives[0].value.value, 'use client');
-  assert.match(output, /<Muser_View_><Muser_Text_>/);
-  assert.match(output, /\{\s*View as Muser_View_, Text as Muser_Text_\s*\}/);
+  assert.match(output, /<Motmot_View_><Motmot_Text_>/);
+  assert.match(output, /\{\s*View as Motmot_View_, Text as Motmot_Text_\s*\}/);
   assert.ok(output.includes('"<p>literal</p>"'));
   assert.equal(transform(output), null);
 });
@@ -59,7 +59,7 @@ test('hygienic imports preserve directives, local shadowing, TS types and string
 test('controlled inputs adapt string changes to a minimal value event', () => {
   const source = optIn + 'const field=<input value={v} type="password" onChange={handle} maxLength={20} />';
   const output = transform(source).code;
-  assert.match(output, /password .*onChange=\{Muser_change\(\(handle\)\)\}/);
+  assert.match(output, /password .*onChange=\{Motmot_change\(\(handle\)\)\}/);
   const fn = parseTSX(output).program.body.find((n) => n.type === 'FunctionDeclaration');
   const adapt = Function('return ' + output.slice(fn.start, fn.end))();
   assert.deepEqual(adapt((e) => [e.target.value, e.currentTarget.value])('中文'), ['中文', '中文']);
@@ -105,11 +105,11 @@ function config() {
     configFile: false,
     root,
     logLevel: 'error',
-    plugins: [muser(), react()],
+    plugins: [motmot(), react()],
     resolve: {
       alias: [
-        { find: /^muser-react\/worker(?=\?|$)/, replacement: root + 'worker.js' },
-        { find: /^muser-react$/, replacement: root + 'runtime.js' },
+        { find: /^motmot-react\/worker(?=\?|$)/, replacement: root + 'worker.js' },
+        { find: /^motmot-react$/, replacement: root + 'runtime.js' },
       ],
     },
   };
@@ -136,11 +136,11 @@ test('Vite dev transform retains JSX conversion after module invalidation', asyn
   });
   t.after(() => server.close());
   const first = await server.transformRequest('/main.tsx');
-  assert.match(first.code, /Muser_View/);
+  assert.match(first.code, /Motmot_View/);
   server.moduleGraph.invalidateAll();
   const second = await server.transformRequest('/main.tsx');
   assert.equal(
-    (second.code.match(/Muser_View/g) ?? []).length,
-    (first.code.match(/Muser_View/g) ?? []).length
+    (second.code.match(/Motmot_View/g) ?? []).length,
+    (first.code.match(/Motmot_View/g) ?? []).length
   );
 });

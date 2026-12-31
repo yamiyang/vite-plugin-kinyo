@@ -1,3 +1,3 @@
-declare module 'virtual:muser-worker' {
+declare module 'virtual:motmot-worker' {
   export function createWorker(): Worker;
 }

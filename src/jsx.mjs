@@ -83,7 +83,7 @@ function checkStyle(kind, attr, edit, fail) {
       fail(prop, 'Use numeric logical pixels for ' + key);
   }
   if (display) {
-    // Muser already uses flex layout. CSS display:flex defaults to a row.
+    // Motmot already uses flex layout. CSS display:flex defaults to a row.
     if (!names.has('flexDirection')) edit.overwrite(display.start, display.end, 'flexDirection: "row"');
     else {
       const i = obj.properties.indexOf(display);
@@ -129,7 +129,7 @@ function transformElement(node, edit, local, fail) {
     }
   }
   if (kind === 'Input' && !props.some((attr) => attr.name.name === 'value')) {
-    fail(name, 'Muser Input requires a controlled value');
+    fail(name, 'Motmot Input requires a controlled value');
   }
 }
 
@@ -149,12 +149,12 @@ export function transformJSX(code, file) {
   });
   const { program } = ast;
   const start = program.directives[0]?.start ?? program.body[0]?.start ?? 0;
-  if (!ast.comments.some((c) => c.type === 'CommentBlock' && c.end <= start && c.value.trim() === '@muser'))
+  if (!ast.comments.some((c) => c.type === 'CommentBlock' && c.end <= start && c.value.trim() === '@motmot'))
     return null;
 
   const canvasNames = new Set(['Canvas']);
   for (const stmt of program.body) {
-    if (stmt.type !== 'ImportDeclaration' || stmt.source.value !== 'muser-react') continue;
+    if (stmt.type !== 'ImportDeclaration' || stmt.source.value !== 'motmot-react') continue;
     for (const s of stmt.specifiers) {
       if (s.type === 'ImportSpecifier' && s.imported.name === 'Canvas') canvasNames.add(s.local.name);
     }
@@ -172,14 +172,14 @@ export function transformJSX(code, file) {
   const aliases = new Map();
   function local(key) {
     if (aliases.has(key)) return aliases.get(key);
-    let alias = 'Muser_' + key;
+    let alias = 'Motmot_' + key;
     while (identifiers.has(alias)) alias += '_';
     identifiers.add(alias);
     aliases.set(key, alias);
     return alias;
   }
   function fail(node, message) {
-    const e = new Error(message + '. Use a native Muser component or keep DOM outside <Canvas>.');
+    const e = new Error(message + '. Use a native Motmot component or keep DOM outside <Canvas>.');
     e.pos = node.start;
     e.loc = { file, line: node.loc.start.line, column: node.loc.start.column };
     throw e;
@@ -197,7 +197,7 @@ export function transformJSX(code, file) {
 
   const imports = [...aliases].filter(([key]) => key !== 'change').map(([key, name]) => key + ' as ' + name);
   const before = program.directives.at(-1)?.end ?? program.interpreter?.end ?? start;
-  let header = '\nimport { ' + imports.join(', ') + ' } from "muser-react";\n';
+  let header = '\nimport { ' + imports.join(', ') + ' } from "motmot-react";\n';
   if (aliases.has('change')) {
     // Preserve the familiar controlled input shape without pretending to be a DOM event.
     header +=

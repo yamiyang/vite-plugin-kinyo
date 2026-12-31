@@ -1,6 +1,6 @@
-/* @muser */
-import { Canvas } from 'muser-react';
-import { createWorker } from 'virtual:muser-worker';
+/* @motmot */
+import { Canvas } from 'motmot-react';
+import { createWorker } from 'virtual:motmot-worker';
 const value: string = 'Canvas ready';
 window.sample = (
   <section>

@@ -1,12 +1,12 @@
 import { transformJSX } from './jsx.mjs';
 
-const workerModule = 'virtual:muser-worker';
+const workerModule = 'virtual:motmot-worker';
 const workerId = '\0' + workerModule;
 
 /** Compile JSX before Vite or React Fast Refresh lowers it to function calls. */
-export default function muser() {
+export default function motmot() {
   return {
-    name: 'vite-plugin-muser',
+    name: 'vite-plugin-motmot',
     enforce: 'pre',
     resolveId(id) {
       if (id === workerModule) return workerId;
@@ -14,8 +14,8 @@ export default function muser() {
     load(id) {
       if (id === workerId) {
         return [
-          "import MuserWorker from 'muser-react/worker?worker';",
-          'export function createWorker() { return new MuserWorker(); }',
+          "import MotmotWorker from 'motmot-react/worker?worker';",
+          'export function createWorker() { return new MotmotWorker(); }',
         ].join('\n');
       }
     },
@@ -26,7 +26,7 @@ export default function muser() {
         !/\.[jt]sx$/i.test(file) ||
         /(?:^|[/\\])node_modules[/\\]/.test(file) ||
         /(?:^|&)(?:raw|url|worker|sharedworker)(?:=|&|$)/.test(query ?? '') ||
-        !code.includes('@muser')
+        !code.includes('@motmot')
       )
         return null;
       return transformJSX(code, file);
