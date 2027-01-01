@@ -7,7 +7,7 @@
   "license": "ISC",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yamiyang/vite-plugin-motmot.git"
+    "url": "git+https://github.com/yamiyang/vite-plugin-kinyo.git"
   },
   "files": [
     "src",
