@@ -1,7 +1,7 @@
 {
   "name": "vite-plugin-motmot",
   "version": "2.0.0-dev.0",
-  "description": "Compile selected React JSX to Motmot components and load a dedicated Canvas worker with Vite",
+  "description": "Compile selected React JSX to Kinyo components and load a dedicated Canvas worker with Vite",
   "type": "module",
   "author": "YAMI",
   "license": "ISC",
@@ -34,7 +34,8 @@
   "dependencies": {
     "@babel/parser": "7.29.21",
     "@babel/types": "7.29.20",
-    "magic-string": "1.5.4"
+    "magic-string": "1.5.4",
+    "semver": "7.7.4"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "6.4.0",
